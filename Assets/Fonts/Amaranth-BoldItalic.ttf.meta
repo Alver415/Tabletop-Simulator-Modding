@@ -1,0 +1,24 @@
+fileFormatVersion: 2
+guid: 17ecfdec9614a724098cfda9a39d5411
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - Amaranth
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: 9dd69fe471101aa49a79607fcb4bf009, type: 3}
+  - {fileID: 12800000, guid: 0718486ebd855e343adf21ccc609dbd8, type: 3}
+  - {fileID: 12800000, guid: 313dcf5562cab004b8273f6e58458ea5, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: amaranth
+  assetBundleVariant: 
