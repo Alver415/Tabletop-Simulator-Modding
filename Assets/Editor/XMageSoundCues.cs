@@ -15,8 +15,8 @@ using UnityEngine;
 /// </summary>
 public static class XMageSoundCues
 {
-    private const string BundleName = "xmage-sound-cues";
-    private const string PrefabPath = "Assets/Audio/XMage Sound Cues.prefab";
+    /// <summary>A new number for each build: TTS refuses a bundle named like one it has loaded.</summary>
+    private const string BundleName = "xmage-sound-cues-2";
     private const string OutputPath = "AssetBundles";
     private const string Audio = "Assets/Audio/";
 
@@ -44,56 +44,78 @@ public static class XMageSoundCues
     [MenuItem("Assets/Build XMage Sound Cues")]
     public static void Build()
     {
+        var clips = new List<KeyValuePair<string, string>>();
+        for (int i = 0; i < Cues.GetLength(0); i++)
+        {
+            clips.Add(new KeyValuePair<string, string>(Cues[i, 0], XMageTableSounds.Loud(Cues[i, 0], Audio + Cues[i, 1])));
+        }
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        Bundle(BundleName, "XMage Sound Cues", clips, Positional);
+    }
+
+    /// <summary>
+    /// Builds AssetBundles/<paramref name="bundleName"/>.unity3d: a small cube with a trigger effect for each of
+    /// <paramref name="clips"/> (effect name, path of its clip).
+    /// </summary>
+    internal static void Bundle(string bundleName, string title, List<KeyValuePair<string, string>> clips, bool positional)
+    {
+        string prefabPath = Audio + title + ".prefab";
         // A plain small cube, so the board can be seen and handled while working on it; in play TTS hides it from
         // every color (sounds.lua).
         GameObject root = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        root.name = "XMage Sound Cues";
+        root.name = title;
         root.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f);
         try
         {
             TTSAssetBundleEffects effects = root.AddComponent<TTSAssetBundleEffects>();
             effects.LoopingEffects = new List<TTSAssetBundleEffects.TTSLoopingEffect>();
             effects.TriggerEffects = new List<TTSAssetBundleEffects.TTSTriggerEffect>();
-            for (int i = 0; i < Cues.GetLength(0); i++)
+            foreach (KeyValuePair<string, string> entry in clips)
             {
-                string path = Audio + Cues[i, 1];
-                AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>(entry.Value);
                 if (clip == null)
                 {
-                    throw new FileNotFoundException("XMage sound cue '" + Cues[i, 0] + "': no clip at " + path);
+                    throw new FileNotFoundException(title + " '" + entry.Key + "': no clip at " + entry.Value);
                 }
                 effects.TriggerEffects.Add(new TTSAssetBundleEffects.TTSTriggerEffect
                 {
-                    Name = Cues[i, 0],
+                    Name = entry.Key,
                     Duration = Mathf.Max(0.1f, clip.length),
                     GameObjects = new List<TTSAssetBundleEffects.TTSGameObject>(),
                     Particles = new List<TTSAssetBundleEffects.TTSParticle>(),
-                    Sound = new TTSAssetBundleEffects.TTSSound { Audio = clip, Positional3D = Positional },
+                    Sound = new TTSAssetBundleEffects.TTSSound { Audio = clip, Positional3D = positional },
                     Animation = new TTSAssetBundleEffects.TTSAnimation(),
                     Animator = new TTSAssetBundleEffects.TTSAnimator(),
                 });
             }
-            PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
         }
         finally
         {
             Object.DestroyImmediate(root);
         }
 
+        Pack(bundleName, prefabPath);
+        Debug.Log(title + ": " + clips.Count + " sounds");
+    }
+
+    /// <summary>Builds AssetBundles/<paramref name="bundleName"/>.unity3d of the prefab at <paramref name="prefabPath"/>.</summary>
+    internal static void Pack(string bundleName, string prefabPath)
+    {
         if (!Directory.Exists(OutputPath))
         {
             Directory.CreateDirectory(OutputPath);
         }
         AssetBundleBuild build = new AssetBundleBuild
         {
-            assetBundleName = BundleName,
-            assetNames = new[] { PrefabPath },
+            assetBundleName = bundleName,
+            assetNames = new[] { prefabPath },
         };
         BuildPipeline.BuildAssetBundles(OutputPath, new[] { build }, BuildAssetBundleOptions.None,
             EditorUserBuildSettings.selectedStandaloneTarget);
 
         // TTS wants the bundle alone, named .unity3d (as the kit's own Build AssetBundles leaves it).
-        string built = Path.Combine(OutputPath, BundleName);
+        string built = Path.Combine(OutputPath, bundleName);
         string bundle = built + ".unity3d";
         if (File.Exists(bundle))
         {
@@ -107,6 +129,6 @@ public static class XMageSoundCues
                 File.Delete(leftover);
             }
         }
-        Debug.Log("XMage sound cues: " + Cues.GetLength(0) + " cues built into " + Path.GetFullPath(bundle));
+        Debug.Log(bundleName + " built into " + Path.GetFullPath(bundle));
     }
 }

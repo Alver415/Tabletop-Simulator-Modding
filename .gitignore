@@ -41,3 +41,13 @@ ehthumbs.db
 # TTS #
 # === #
 [Aa]ssetBundles
+
+# ============ #
+# Sound clips  #
+# ============ #
+# JDSherbert's packs, and the clips XMageTableSounds.cs cuts from them: their terms allow them inside a built bundle,
+# but not in a public repository. See the README for how to import them.
+/Assets/Audio/JDSherbert - */
+/Assets/Audio/JDSherbert - *.meta
+/Assets/Audio/XMage Table Sounds/
+/Assets/Audio/XMage Table Sounds.meta
